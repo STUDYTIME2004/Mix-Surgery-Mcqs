@@ -1,0 +1,439 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Mixed Surgery & Medicine MCQ Bank</title>
+<style>
+  :root {
+    --bg: #0b0d12;
+    --surface: #131722;
+    --surface-2: #1a2030;
+    --border: #262e42;
+    --text: #eef1f7;
+    --muted: #8b95ad;
+    --accent: #4f8cff;
+    --green: #22c55e;
+    --red: #ef4444;
+    --amber: #f59e0b;
+    --purple: #a78bfa;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+    line-height: 1.5;
+    padding-bottom: 84px;
+  }
+  .progress-wrap {
+    position: fixed; top: 0; left: 0; width: 100%; height: 4px;
+    background: var(--surface); z-index: 100;
+  }
+  .progress-bar {
+    height: 100%; width: 0%;
+    background: linear-gradient(90deg, var(--accent), var(--purple), var(--green));
+    transition: width 0.25s ease;
+  }
+  header.sticky-header {
+    position: sticky; top: 4px; z-index: 90;
+    background: rgba(11, 13, 18, 0.92);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--border);
+    padding: 12px 16px;
+  }
+  .header-inner {
+    max-width: 960px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 12px; flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .badge {
+    width: 36px; height: 36px; border-radius: 50%;
+    background: radial-gradient(circle at 30% 30%, #243252, #0f1422);
+    border: 1.5px solid var(--accent);
+    box-shadow: 0 0 12px rgba(79, 140, 255, 0.45);
+    display: flex; align-items: center; justify-content: center;
+    font-weight: 800; font-size: 13px; color: var(--accent); flex-shrink: 0;
+  }
+  .title-block h1 { font-size: 16px; font-weight: 700; letter-spacing: 0.2px; }
+  .title-block p { font-size: 12px; color: var(--muted); }
+  .pills { display: flex; gap: 8px; flex-wrap: wrap; }
+  .pill {
+    font-size: 12px; font-weight: 600; padding: 4px 10px;
+    border-radius: 999px; background: var(--surface-2); border: 1px solid var(--border);
+  }
+  .pill.correct { color: var(--green); border-color: rgba(34,197,94,0.4); }
+  .pill.wrong { color: var(--red); border-color: rgba(239,68,68,0.4); }
+  .pill.acc { color: var(--purple); border-color: rgba(167,139,250,0.4); }
+
+  .container { max-width: 960px; margin: 16px auto 0; padding: 0 16px; }
+  .controls {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px; margin-bottom: 14px;
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+    gap: 10px;
+  }
+  select, input[type="search"], button {
+    font-family: inherit; font-size: 13px; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; padding: 8px 10px; outline: none;
+  }
+  select:focus, input[type="search"]:focus { border-color: var(--accent); }
+  button { cursor: pointer; font-weight: 600; transition: all 0.15s ease; }
+  button:hover { border-color: var(--accent); }
+  .btn-active { background: rgba(79,140,255,0.18); border-color: var(--accent); color: #b8d1ff; }
+  .btn-danger { color: #fca5a5; border-color: rgba(239,68,68,0.4); }
+  .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; align-items: center; }
+
+  .jump-panel {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 12px; margin-bottom: 16px;
+  }
+  .jump-grid {
+    display: grid; grid-template-columns: repeat(auto-fill, minmax(38px, 1fr));
+    gap: 6px; margin-top: 10px;
+  }
+  .jump-btn {
+    padding: 6px 0; font-size: 12px; border-radius: 8px; text-align: center;
+    background: var(--surface-2); border: 1px solid var(--border); color: var(--muted);
+  }
+  .jump-btn.current { border-color: var(--accent); color: var(--text); box-shadow: 0 0 0 1px var(--accent); }
+  .jump-btn.correct { background: rgba(34,197,94,0.16); border-color: var(--green); color: var(--green); }
+  .jump-btn.wrong { background: rgba(239,68,68,0.16); border-color: var(--red); color: var(--red); }
+  .jump-btn.flagged { border-style: dashed; border-width: 2px; border-color: var(--amber); }
+
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 18px; margin-bottom: 16px;
+  }
+  .card-head {
+    display: flex; justify-content: space-between; align-items: center;
+    gap: 10px; margin-bottom: 12px; flex-wrap: wrap;
+  }
+  .meta-tags { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+  .q-num { font-size: 13px; font-weight: 700; color: var(--accent); }
+  .tag {
+    font-size: 11px; font-weight: 600; padding: 3px 8px; border-radius: 999px;
+    background: rgba(79,140,255,0.12); color: #9ec0ff; border: 1px solid rgba(79,140,255,0.35);
+  }
+  .flag-btn { padding: 5px 10px; font-size: 12px; }
+  .flag-btn.flagged { background: rgba(245,158,11,0.18); border-color: var(--amber); color: var(--amber); }
+  .q-text { font-size: 15px; font-weight: 600; margin-bottom: 14px; }
+
+  .options { display: flex; flex-direction: column; gap: 8px; }
+  .opt-btn {
+    text-align: left; display: flex; gap: 10px; align-items: flex-start;
+    padding: 11px 12px; background: var(--surface-2); border: 1px solid var(--border);
+    border-radius: 10px; font-weight: 500; font-size: 14px; color: var(--text);
+  }
+  .opt-key {
+    min-width: 24px; height: 24px; border-radius: 6px; font-size: 12px; font-weight: 700;
+    display: inline-flex; align-items: center; justify-content: center;
+    background: var(--surface); border: 1px solid var(--border); color: var(--muted); flex-shrink: 0;
+  }
+  .opt-btn.selected-correct { background: rgba(34,197,94,0.15); border-color: var(--green); }
+  .opt-btn.selected-correct .opt-key { background: var(--green); color: #052e16; border-color: var(--green); }
+  .opt-btn.selected-wrong { background: rgba(239,68,68,0.15); border-color: var(--red); }
+  .opt-btn.selected-wrong .opt-key { background: var(--red); color: #fff; border-color: var(--red); }
+
+  .explanation {
+    margin-top: 14px; padding: 12px 14px; border-radius: 10px;
+    background: rgba(79,140,255,0.08); border: 1px solid rgba(79,140,255,0.28);
+    font-size: 13px; color: #dbe7ff;
+  }
+  .explanation strong { color: var(--green); }
+
+  .nav-bar { display: flex; justify-content: space-between; gap: 10px; margin-top: 12px; }
+  .empty {
+    text-align: center; padding: 40px 16px; color: var(--muted);
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius);
+  }
+  .hidden { display: none !important; }
+</style>
+</head>
+<body>
+<div class="progress-wrap"><div class="progress-bar" id="progressBar"></div></div>
+
+<header class="sticky-header">
+  <div class="header-inner">
+    <div class="brand">
+      <div class="badge">MX</div>
+      <div class="title-block">
+        <h1>Mixed Topic MCQ Bank</h1>
+        <p id="subTitle">35 reviewed MCQs • Multi-specialty bank</p>
+      </div>
+    </div>
+    <div class="pills">
+      <span class="pill" id="pillAnswered">Answered: 0</span>
+      <span class="pill correct" id="pillCorrect">Correct: 0</span>
+      <span class="pill wrong" id="pillWrong">Wrong: 0</span>
+      <span class="pill acc" id="pillAcc">Accuracy: 0%</span>
+    </div>
+  </div>
+</header>
+
+<main class="container">
+  <div class="controls">
+    <select id="topicFilter"></select>
+    <select id="statusFilter">
+      <option value="all">All Status</option>
+      <option value="unanswered">Unanswered</option>
+      <option value="wrong">Wrong Only</option>
+      <option value="correct">Correct Only</option>
+      <option value="flagged">Bookmarked / Flagged</option>
+    </select>
+    <input type="search" id="searchInput" placeholder="Search keywords..." />
+  </div>
+
+  <div class="btn-row">
+    <button id="singleViewBtn" class="btn-active">Single View</button>
+    <button id="scrollViewBtn">Scroll View</button>
+    <button id="shuffleBtn">Shuffle: Off</button>
+    <button id="toggleGridBtn">Question Grid ▾</button>
+    <button id="resetBtn" class="btn-danger" style="margin-left:auto;">Reset Progress</button>
+  </div>
+
+  <div class="jump-panel hidden" id="jumpPanel">
+    <div style="font-size:12px;color:var(--muted);">Click a number to jump (dashed amber = bookmarked/flagged):</div>
+    <div class="jump-grid" id="jumpGrid"></div>
+  </div>
+
+  <div id="quizContainer"></div>
+</main>
+
+<script>
+const QUESTIONS = [{"id": "MX01", "topic": "Radiology & Orthopedics", "q": "Regarding technetium-99m phosphate bone scan, which is the best answer?", "options": {"A": "Osteomyelitis is only detected late (after one month)", "B": "Anaplastic tumor always appears as a hot spot", "C": "It is a normal finding to see increased uptake at the epiphyseal plate in children", "D": "Acute bone infarction appears as a hot spot", "E": "Metastatic bone lesions classically appear as cold spots"}, "answer": "C", "note": "In growing children, increased Tc-99m uptake at the open epiphyseal growth plates is normal due to high osteoblastic activity. Osteomyelitis is detected early (within 24–48 hours), acute bone infarction initially appears as a cold spot, and osteoblastic metastases typically appear as hot spots."}, {"id": "MX02", "topic": "OB-GYN & Radiology", "q": "A 30-year-old woman complains of right lower abdominal pain. Ultrasound shows a unilocular, thin-walled, echo-free ovarian cyst without septation, avascular on color Doppler. Which is the best diagnosis?", "options": {"A": "Cystadenoma", "B": "Functional ovarian cyst", "C": "Dermoid cyst", "D": "Hemorrhagic ovarian cyst", "E": "Cystadenocarcinoma"}, "answer": "B", "note": "A simple, unilocular, thin-walled, anechoic (echo-free), avascular ovarian cyst with no septations or solid components is classic for a benign functional ovarian cyst (follicular or simple cyst)."}, {"id": "MX03", "topic": "Radiology & Orthopedics", "q": "A 2-year-old female's hip X-ray shows the left femoral head displaced upward and outward, a shallow acetabulum, and an increased acetabular angle measuring 38 degrees. The best diagnosis is:", "options": {"A": "Developmental dysplasia of the hip (DDH)", "B": "Perthes disease", "C": "Septic arthritis", "D": "Slipped capital femoral epiphysis", "E": "Osteochondritis dissecans"}, "answer": "A", "note": "Superolateral displacement of the femoral head with a shallow acetabulum and elevated acetabular index (38°) in a 2-year-old is diagnostic of developmental dysplasia of the hip (DDH)."}, {"id": "MX04", "topic": "Radiology & Orthopedics", "q": "Regarding the anatomy of the spine, all of the following are true EXCEPT:", "options": {"A": "Normal thoracic kyphosis ranges from 20–50 degrees", "B": "The vertebral artery enters the foramen transversarium of C6 in approximately 92% of cases", "C": "Sacralization of L5 occurs in approximately 2% to 15% of patients", "D": "Lumbarization of S1 occurs in approximately 3% to 7% of patients", "E": "Osseous components of the spinal column: 7 cervical, 12 thoracic, 5 lumbar, 5 sacral, and 1 or 2 coccygeal vertebrae"}, "answer": "E", "note": "The coccyx is typically formed by 3 to 5 fused coccygeal vertebrae (often 4), rather than 1 or 2. All other listed anatomical figures match standard radiology teaching (note: minor OCR typos such as 'SI' for S1 and \"5'\" were cleaned)."}, {"id": "MX05", "topic": "Plastic Surgery", "q": "A Z-plasty is an example of:", "options": {"A": "An advancement flap", "B": "A delayed flap", "C": "An island pedicle flap", "D": "A rotation flap", "E": "A transposition flap"}, "answer": "E", "note": "Z-plasty is a classic double transposition flap that interchanges two triangular flaps to lengthen a scar or break up a contracture."}, {"id": "MX06", "topic": "Plastic Surgery", "q": "The repair of cleft lip should be done at which age?", "options": {"A": "1 month", "B": "3 months", "C": "6 months", "D": "1 year", "E": "5 years"}, "answer": "B", "note": "By the 'Rule of 10s' (10 weeks old, 10 lb weight, Hb ≥ 10 g/dL), cleft lip repair is classically performed around 3 months of age."}, {"id": "MX07", "topic": "Plastic Surgery", "q": "Regarding burns, which statement is TRUE?", "options": {"A": "It is always a liquefaction necrosis of skin appendages", "B": "5% TBSA 2nd-degree burn is a routine indication for admission in a child under 10 years old", "C": "Systemic antibiotic prophylaxis is the most important part of treatment", "D": "Surgery is one of the treatment modalities", "E": "The first 24 hours post-burn are characterized by decreased blood viscosity"}, "answer": "D", "note": "Surgery (debridement, escharotomy, excision, and skin grafting) is a core modality in burn care. Thermal burns cause coagulation necrosis (not liquefaction); the first 24h show increased capillary permeability and hemoconcentration (increased viscosity); 5% TBSA partial-thickness burn is not an automatic admission unless involving critical areas or abuse/comorbidity."}, {"id": "MX08", "topic": "Plastic Surgery", "q": "Regarding electrical burns, which statement is TRUE?", "options": {"A": "Arcing injuries are common and may cause localized burns", "B": "Electric flash burns usually result in deep full-thickness burns", "C": "Fluid therapy is not important", "D": "Mafenide (Sulfamylon) is contraindicated in electrical burn wounds", "E": "Nerve tissue is the most resistant to electrical current"}, "answer": "A", "note": "Arcing injuries are common in electrical trauma and produce intense localized burns. Flash burns are typically superficial; aggressive fluid resuscitation is critical due to occult deep muscle necrosis and myoglobinuria; nerves and blood vessels offer low resistance (bone has high resistance)."}, {"id": "MX09", "topic": "Plastic Surgery", "q": "All of the following are true methods of direct flap monitoring EXCEPT:", "options": {"A": "Capillary refill test", "B": "Monitoring the flap temperature", "C": "Pulse rate of the patient", "D": "Fluorescein infusion and fluorescent lamp observation", "E": "Skin turgor of the flap"}, "answer": "C", "note": "A patient's systemic pulse rate does not directly assess flap perfusion. Capillary refill, flap temperature, skin turgor, and fluorescein dye testing are recognized flap-monitoring methods."}, {"id": "MX10", "topic": "Plastic Surgery", "q": "A young patient presents with a facial wound. After suturing, the final appearance of the scar will depend on all of the following EXCEPT:", "options": {"A": "Type of skin and location on the body", "B": "Differences between individual patients in blood group", "C": "The direction of the wound relative to relaxed skin tension lines", "D": "Surgical technique", "E": "Tension on the closure of the wound"}, "answer": "B", "note": "Blood group does not determine scar appearance. Skin type/location, wound orientation, meticulous technique, and tension-free closure are the major determinants."}, {"id": "MX11", "topic": "Plastic Surgery", "q": "A 30-year-old patient presents with a burn of the upper limbs involving about 15% of total body surface area. Which statement is TRUE?", "options": {"A": "Second-degree burn involves the dermal layer of the skin", "B": "The zone of hyperemia contains nonviable tissue", "C": "Fluid therapy according to the Parkland formula includes colloid during the first 24 hours", "D": "Systemic antibiotic therapy is more important than topical antibiotics", "E": "Humoral and cell-mediated immunity are both normal in burn patients"}, "answer": "A", "note": "Second-degree (partial-thickness) burns extend into the dermis. The zone of hyperemia is viable and recovers; the Parkland formula uses crystalloids (Lactated Ringer's) in the first 24 hours without routine colloid; major burns suppress both humoral and cell-mediated immunity."}, {"id": "MX12", "topic": "Plastic Surgery", "q": "Regarding isolated cleft palate, which statement is TRUE?", "options": {"A": "It is a congenital defect of the primary palate posterior to the incisive foramen", "B": "It is twice as common in males", "C": "It is a congenital defect of the hard palate anterior to the incisive foramen", "D": "It is a congenital defect of the secondary palate posterior to the incisive foramen", "E": "Cleft lip and palate is more common in females"}, "answer": "D", "note": "Isolated cleft palate involves the secondary palate posterior to the incisive foramen and is more common in females. Cleft lip with or without cleft palate involves the primary palate and is more common in males."}, {"id": "MX13", "topic": "Plastic Surgery", "q": "A young male patient has soft tissue loss over the anterior thigh with exposed muscle and undergoes skin grafting. Which of the following causes graft failure?", "options": {"A": "Well-vascularized recipient bed", "B": "Adequate immobilization of the graft", "C": "Placing the graft upside down", "D": "Tie-over bolster dressing", "E": "Meshing of the graft"}, "answer": "C", "note": "Placing a skin graft upside down prevents plasmatic imbibition and revascularization, causing graft necrosis/failure. A vascular bed, immobilization, tie-over dressing, and meshing all promote graft take."}, {"id": "MX14", "topic": "Thoracic Surgery", "q": "During investigations of a patient with bronchogenic carcinoma, which statement is TRUE?", "options": {"A": "Mediastinotomy is done under general anesthesia to explore hilar/mediastinal lymph nodes on the affected side", "B": "Phrenic nerve injury should be encouraged during mediastinotomy", "C": "Every small pneumothorax developing after FNA must be treated urgently with a chest tube", "D": "Thoracoscopy is done to visualize the lesion only (never biopsy)", "E": "Malignant cells take up more FDG on PET scan solely because of their large size"}, "answer": "A", "note": "Mediastinotomy (Chamberlain procedure) is performed under GA for direct exploration and biopsy. Thoracoscopy allows both visualization and biopsy; PET uptake reflects high metabolic activity rather than cell size."}, {"id": "MX15", "topic": "Anesthesia & ICU", "q": "You are trying to intubate a critical patient in the emergency room, and his soft palate is not visible. This patient can be described as:", "options": {"A": "Mallampati score of 4, which represents easy intubation", "B": "Mallampati score of 1, which represents difficult intubation", "C": "Mallampati score of 4, which represents difficult intubation", "D": "Mallampati score of 1, which represents easy intubation"}, "answer": "C", "note": "When only the hard palate is visible (soft palate not visible), it is Mallampati class 4, which predicts a difficult airway/intubation."}, {"id": "MX16", "topic": "Anesthesia & ICU", "q": "A middle-aged patient with uncontrolled hypertension and an acute abdomen from an abdominal stab injury is planned for emergency surgery under GA. His ASA class is:", "options": {"A": "ASA 1", "B": "ASA 2E", "C": "ASA 1E", "D": "ASA 2"}, "answer": "B", "note": "Within these options, ASA 2E is the best answer (systemic disease with emergency 'E' modifier; note that severe poorly controlled HTN can clinically approach ASA 3E in modern practice)."}, {"id": "MX17", "topic": "Anesthesia & ICU", "q": "You are assessing an elderly patient with a systolic blood pressure of 65 mmHg for ICU admission. Choose the most appropriate statement:", "options": {"A": "No need for ICU admission", "B": "Needs ICU admission", "C": "2 points to be added for calculation of MEWS score", "D": "1 point to be added for calculation of MEWS score"}, "answer": "B", "note": "A systolic blood pressure of 65 mmHg indicates severe shock/hypotension (3 points on MEWS for SBP ≤ 70 mmHg) and requires urgent ICU admission."}, {"id": "MX18", "topic": "Anesthesia & ICU", "q": "While awakening a 30-year-old patient after general anesthesia, laryngospasm with difficulty breathing develops after extubation. The patient was most likely:", "options": {"A": "Semiconscious while extubating the endotracheal tube", "B": "Unconscious (deep plane) while extubating the endotracheal tube", "C": "Fully conscious while extubating the endotracheal tube", "D": "Apneic while extubating the endotracheal tube", "E": "None of the above"}, "answer": "A", "note": "Extubation during the light/semiconscious excitation phase (Stage II) is the classic trigger for post-extubation laryngospasm. Patients should be extubated either fully awake or deeply anesthetized."}, {"id": "MX19", "topic": "Thoracic Surgery", "q": "If a patient with malignant pleural effusion presents to casualty, which statement is TRUE?", "options": {"A": "The cause of effusion is increased left atrial pressure", "B": "Increased capillary permeability is the only cause", "C": "Pleural fluid can be aspirated once by needle and the patient is permanently cured", "D": "Thoracotomy and decortication are routinely done after pleurodesis", "E": "Pleurodesis is considered a palliative treatment"}, "answer": "E", "note": "Malignant pleural effusions recur frequently; chemical pleurodesis is performed as a palliative measure to prevent fluid re-accumulation and relieve dyspnea."}, {"id": "MX20", "topic": "Vascular Surgery", "q": "In nonsurgical treatment of arterial stenosis, which statement is scientifically CORRECT?", "options": {"A": "Cease smoking, discourage exercise, and control diet are general advice", "B": "Beta-blockers must always be stopped and replaced by another antihypertensive", "C": "Balloon dilatation is used especially in iliac and femoropopliteal artery stenosis", "D": "Pentoxifylline is used as a vasoconstrictor", "E": "Stents are contraindicated in stenosed peripheral arteries"}, "answer": "C", "note": "Corrected: supervised walking exercise is encouraged (not discouraged), pentoxifylline is a hemorheologic agent (not a vasoconstrictor), and angioplasty/stenting are established treatments for selected iliac and femoropopliteal lesions."}, {"id": "MX21", "topic": "Vascular Surgery", "q": "A 39-year-old female is admitted to the hospital with a diagnosis of DVT. Which statement is scientifically CORRECT?", "options": {"A": "Venous thrombectomy should be done whenever pulmonary embolism develops", "B": "Oral warfarin anticoagulation dose is adjusted by body weight and APTT", "C": "Thrombectomy is used if there is risk of limb ischemia and gangrene (phlegmasia cerulea dolens)", "D": "Treatment of DVT is always prolonged for life in every patient", "E": "Anticoagulation is contraindicated in all DVT patients"}, "answer": "C", "note": "Corrected: venous thrombectomy/thrombolysis is reserved for limb-threatening venous ischemia/gangrene. Warfarin is monitored by INR/PT (not APTT), and typical provoked DVT duration is 3–6 months (not lifelong)."}, {"id": "MX22", "topic": "Thoracic Surgery", "q": "In primary spontaneous pneumothorax, which statement is TRUE?", "options": {"A": "COPD is the commonest predisposing factor", "B": "The site of bleb or bullae rupture is usually at the lower border of the upper lobe", "C": "Mild cases are always severely painful while severe cases are asymptomatic", "D": "Bleeding and tension pneumothorax occur commonly", "E": "There is no overt underlying parenchymal lung disease"}, "answer": "E", "note": "Primary spontaneous pneumothorax occurs in patients without clinically apparent underlying lung disease (typically tall young males with apical subpleural blebs). COPD causes secondary spontaneous pneumothorax."}, {"id": "MX23", "topic": "Vascular Surgery", "q": "A patient with unilateral leg edema has a normal duplex ultrasound and is diagnosed with lymphedema. Which statement is TRUE?", "options": {"A": "92% of congenital lymphedema cases are hyperplastic", "B": "Infiltration of regional lymph nodes by malignancy causes primary lymphedema tarda", "C": "MRI and CT have a diagnostic role in evaluating lymphedema and excluding extrinsic causes", "D": "Proximal hypoplasia is always more extensive than distal hypoplasia", "E": "Lower extremity lymphatic channels never join visceral channels to reach the thoracic duct"}, "answer": "C", "note": "CT and MRI help characterize tissue edema and exclude extrinsic nodal/mass compression. Most primary lymphedema is hypoplastic/aplastic, and malignant nodal infiltration causes secondary lymphedema."}, {"id": "MX24", "topic": "Vascular Surgery", "q": "The great saphenous vein (GSV) is commonly used as an arterial replacement conduit because:", "options": {"A": "It is difficult to handle", "B": "10–15% are occluded in 10 years", "C": "It provides good length", "D": "Patients with varicose veins are good candidates for venous graft", "E": "A competent saphenofemoral valve is strictly required before surgery"}, "answer": "C", "note": "The GSV provides good length, appropriate caliber, and superior long-term patency. Varicose veins are unsuitable arterial conduits."}, {"id": "MX25", "topic": "Neurology", "q": "A 32-year-old man develops unilateral retro-orbital stabbing pain with ipsilateral eye watering, nasal stuffiness, and ptosis. The pain is very severe and he is restless and pacing around the ward. What is the single best diagnosis?", "options": {"A": "Migraine", "B": "Headache due to brain tumor", "C": "Stroke", "D": "Cluster headache", "E": "Tension headache"}, "answer": "D", "note": "Unilateral excruciating retro-orbital pain with ipsilateral autonomic features (lacrimation, nasal congestion, partial Horner's/ptosis) and agitation/pacing is classic for cluster headache."}, {"id": "MX26", "topic": "Neurology", "q": "A 40-year-old man develops unilateral retro-orbital stabbing pain with ipsilateral eye watering, nasal stuffiness, and ptosis; he is restless and pacing. What is the single initial treatment plan?", "options": {"A": "High-flow oxygen only", "B": "High-flow oxygen and a triptan", "C": "Paracetamol and NSAID", "D": "Morphine", "E": "Paracetamol and anti-emetics"}, "answer": "B", "note": "Acute abortive therapy for cluster headache combines 100% high-flow oxygen with a subcutaneous or intranasal triptan (e.g., sumatriptan)."}, {"id": "MX27", "topic": "Pediatric Surgery", "q": "Regarding infantile hypertrophic pyloric stenosis (IHPS), which statement is TRUE?", "options": {"A": "Presents with bilious projectile vomiting", "B": "Metabolic derangement is hypochloremic hyperkalemic metabolic alkalosis", "C": "The mainstay definitive therapy is urgent pyloromyotomy after fluid/electrolyte resuscitation", "D": "Pyloromyotomy is performed by standard open technique only", "E": "Persistent severe perforation is the most common complication"}, "answer": "C", "note": "Ramstedt pyloromyotomy (open or laparoscopic) is definitive after correcting dehydration and the classic hypochloremic, HYPOkalemic metabolic alkalosis (note: PDF typo said 'hyperkalemic'). Vomiting is non-bilious."}, {"id": "MX28", "topic": "Pediatric Surgery", "q": "Regarding esophageal atresia (EA), which statement is TRUE?", "options": {"A": "Most cases have a familial pattern of inheritance", "B": "Proximal EA with distal TEF is typically associated with a long gap", "C": "A gasless abdomen on X-ray indicates proximal EA with distal TEF", "D": "Echocardiography is obtained to define cardiac anomalies and aortic arch anatomy", "E": "Primary anastomosis is always possible in all types"}, "answer": "D", "note": "Preoperative echocardiography identifies associated cardiac defects and a right-sided aortic arch (which alters surgical approach). A gasless abdomen indicates PURE EA without a distal fistula."}, {"id": "MX29", "topic": "Pediatric Surgery", "q": "Regarding Hirschsprung disease, which statement is TRUE?", "options": {"A": "Females and children with Down syndrome often have a longer segment of aganglionosis", "B": "Only 50% of patients have a history of delayed passage of meconium", "C": "Per-rectal examination reveals a dilated rectum packed with large amounts of stool", "D": "Barium enema is the gold-standard diagnostic investigation", "E": "Mortality is very low in untreated obstructive enterocolitis"}, "answer": "A", "note": "Female sex and Down syndrome are associated with higher rates of long-segment disease. On PR, the rectum is classically narrow/empty; rectal suction biopsy (not barium enema) is the gold standard; enterocolitis carries high mortality if untreated."}, {"id": "MX30", "topic": "Pediatric Surgery", "q": "Regarding anorectal malformations (ARM), which statement is TRUE?", "options": {"A": "Females are more commonly affected than males overall", "B": "Posterior sagittal anorectoplasty is always performed before 2 months of age", "C": "Infants with meconium in the urine undergo minimal PSARP without colostomy", "D": "Associated congenital anomalies are rare", "E": "Female infants with a cloaca need urgent evaluation of the urinary tract"}, "answer": "E", "note": "Cloacal malformations carry a high risk of hydrometrocolpos and urinary obstruction, requiring urgent urinary tract evaluation/decompression. Associated VACTERL anomalies occur in ~50–60% of ARMs."}, {"id": "MX31", "topic": "Pediatric Surgery", "q": "Regarding congenital abdominal wall defects, all are true EXCEPT:", "options": {"A": "Omphalocele and gastroschisis are often diagnosed antenatally", "B": "The risk of an associated genetic abnormality in omphalocele is much lower than in gastroschisis", "C": "In gastroschisis, the liver is usually not herniated", "D": "Operation for an intact omphalocele is not an emergency", "E": "Bowel condition is the main prognostic factor in gastroschisis"}, "answer": "B", "note": "Omphalocele carries a MUCH HIGHER risk of associated chromosomal/genetic and cardiac anomalies than gastroschisis."}, {"id": "MX32", "topic": "Pediatric Surgery", "q": "Regarding congenital diaphragmatic hernia (CDH), all are true EXCEPT:", "options": {"A": "CDH is associated with lung hypoplasia and intestinal malrotation", "B": "During diaphragm development, the right side completes closure before the left", "C": "Infants typically have a distended abdomen and an increased chest diameter", "D": "The diagnosis is typically made by chest radiography", "E": "Up to ~20% may present beyond the neonatal period"}, "answer": "C", "note": "Because abdominal viscera herniate into the thorax, CDH infants classically present with a SCAPHOID (sunken) abdomen, not a distended abdomen."}, {"id": "MX33", "topic": "Vascular Surgery", "q": "A 75-year-old patient presents with abdominal pain, backache, and a pulsatile epigastric mass. Which statement is TRUE?", "options": {"A": "Excision of AAA and restoration of continuity with a natural vein graft is the commonest management", "B": "Melena may never occur with an aortoenteric fistula after graft placement", "C": "Severe abdominal pain and back pain are common signs of abdominal aortic aneurysm (especially symptomatic/rupturing)", "D": "Trauma to the abdomen is the most common cause of AAA", "E": "False (pseudo) aneurysm is the most common clinical type of AAA"}, "answer": "C", "note": "Corrected PDF note: true fusiform atherosclerotic aneurysms repaired with synthetic grafts (Dacron/PTFE) or EVAR are most common—not natural grafts or false aneurysms. Severe abdominal/back pain with a pulsatile mass signals symptomatic/expanding or ruptured AAA."}, {"id": "MX34", "topic": "Thoracic Surgery", "q": "A 27-year-old male presents to the outpatient clinic with sudden chest pain diagnosed as primary spontaneous pneumothorax. Which statement is TRUE?", "options": {"A": "COPD is the commonest predisposing factor", "B": "The site of bleb or bullae rupture is usually at the apex of the upper lobe", "C": "Chest tube is indicated in all cases regardless of size", "D": "Bleeding and tension pneumothorax occur commonly", "E": "If it occurs a second time, recurrence is under 10%"}, "answer": "B", "note": "Primary spontaneous pneumothorax classically results from rupture of apical subpleural blebs/bullae. Small, stable, minimally symptomatic cases may be managed conservatively or by aspiration."}, {"id": "MX35", "topic": "Vascular Surgery", "q": "Regarding arteriovenous (AV) fistulae, which statement is TRUE?", "options": {"A": "Iatrogenic fistulae occur due to simultaneous trauma to an artery and adjacent vein", "B": "Quadruple ligation is the modern first-line treatment for every AV fistula", "C": "If a large iatrogenic fistula is present, the heart is never affected", "D": "Peripheral ischemia usually occurs only after successful surgical repair", "E": "A pure pansystolic murmur (never continuous) is heard over the site"}, "answer": "A", "note": "Iatrogenic/traumatic AV fistulae arise from injury to adjacent artery and vein. Large fistulae can cause high-output cardiac failure, and the classic bruit/murmur is continuous ('machinery' murmur)."}];
+const STORAGE_KEY = "mixed_topic_mcq_bank_v1_state";
+
+let state = { answers: {}, flags: {} };
+try {
+  const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+  if (saved && typeof saved === "object") {
+    state.answers = saved.answers || {};
+    state.flags = saved.flags || {};
+  }
+} catch (e) {}
+
+let viewMode = "single";
+let isShuffled = false;
+let currentIdx = 0;
+let order = QUESTIONS.map((_, i) => i);
+
+const topicFilter = document.getElementById("topicFilter");
+const statusFilter = document.getElementById("statusFilter");
+const searchInput = document.getElementById("searchInput");
+const quizContainer = document.getElementById("quizContainer");
+const jumpPanel = document.getElementById("jumpPanel");
+const jumpGrid = document.getElementById("jumpGrid");
+
+function saveState() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+}
+
+function buildTopics() {
+  const counts = {};
+  QUESTIONS.forEach(q => { counts[q.topic] = (counts[q.topic] || 0) + 1; });
+  topicFilter.innerHTML = `<option value="all">All Topics (${QUESTIONS.length})</option>` +
+    Object.keys(counts).sort().map(t => `<option value="${t}">${t} (${counts[t]})</option>`).join("");
+}
+
+function getFiltered() {
+  const t = topicFilter.value;
+  const st = statusFilter.value;
+  const kw = searchInput.value.trim().toLowerCase();
+  return order.map(i => QUESTIONS[i]).filter(q => {
+    if (t !== "all" && q.topic !== t) return false;
+    const ans = state.answers[q.id];
+    const flg = !!state.flags[q.id];
+    if (st === "unanswered" && ans) return false;
+    if (st === "correct" && ans !== q.answer) return false;
+    if (st === "wrong" && (!ans || ans === q.answer)) return false;
+    if (st === "flagged" && !flg) return false;
+    if (kw) {
+      const hay = (q.q + " " + q.note + " " + Object.values(q.options).join(" ") + " " + q.topic).toLowerCase();
+      if (!hay.includes(kw)) return false;
+    }
+    return true;
+  });
+}
+
+function updateStats() {
+  const total = QUESTIONS.length;
+  let answered = 0, correct = 0, wrong = 0;
+  QUESTIONS.forEach(q => {
+    const a = state.answers[q.id];
+    if (a) {
+      answered++;
+      if (a === q.answer) correct++; else wrong++;
+    }
+  });
+  const acc = answered ? Math.round((correct / answered) * 100) : 0;
+  document.getElementById("pillAnswered").textContent = `Answered: ${answered}/${total}`;
+  document.getElementById("pillCorrect").textContent = `Correct: ${correct}`;
+  document.getElementById("pillWrong").textContent = `Wrong: ${wrong}`;
+  document.getElementById("pillAcc").textContent = `Accuracy: ${acc}%`;
+  document.getElementById("progressBar").style.width = `${total ? (answered / total) * 100 : 0}%`;
+}
+
+function renderCard(q, idx, total) {
+  const chosen = state.answers[q.id];
+  const flagged = !!state.flags[q.id];
+  const card = document.createElement("div");
+  card.className = "card";
+
+  const optsHtml = Object.entries(q.options).map(([k, v]) => {
+    let cls = "opt-btn";
+    if (chosen) {
+      if (k === q.answer) cls += " selected-correct";
+      else if (k === chosen && chosen !== q.answer) cls += " selected-wrong";
+    }
+    return `<button class="${cls}" data-qid="${q.id}" data-key="${k}">
+      <span class="opt-key">${k}</span><span>${v}</span>
+    </button>`;
+  }).join("");
+
+  const expHtml = chosen ? `<div class="explanation">
+    <strong>Correct Answer: ${q.answer}</strong> — ${q.note}
+  </div>` : "";
+
+  card.innerHTML = `
+    <div class="card-head">
+      <div class="meta-tags">
+        <span class="q-num">Q${idx + 1} / ${total}</span>
+        <span class="tag">${q.topic}</span>
+      </div>
+      <button class="flag-btn ${flagged ? "flagged" : ""}" data-flag="${q.id}">
+        ${flagged ? "★ Bookmarked" : "☆ Bookmark"}
+      </button>
+    </div>
+    <div class="q-text">${q.q}</div>
+    <div class="options">${optsHtml}</div>
+    ${expHtml}
+  `;
+  return card;
+}
+
+function renderJumpGrid(list) {
+  jumpGrid.innerHTML = "";
+  list.forEach((q, idx) => {
+    const b = document.createElement("button");
+    b.className = "jump-btn";
+    const a = state.answers[q.id];
+    if (idx === currentIdx && viewMode === "single") b.classList.add("current");
+    if (a === q.answer) b.classList.add("correct");
+    else if (a && a !== q.answer) b.classList.add("wrong");
+    if (state.flags[q.id]) b.classList.add("flagged");
+    b.textContent = idx + 1;
+    b.onclick = () => {
+      currentIdx = idx;
+      if (viewMode === "scroll") {
+        const cards = quizContainer.querySelectorAll(".card");
+        if (cards[idx]) cards[idx].scrollIntoView({ behavior: "smooth", block: "start" });
+      } else {
+        render();
+      }
+    };
+    jumpGrid.appendChild(b);
+  });
+}
+
+function render() {
+  updateStats();
+  const list = getFiltered();
+  quizContainer.innerHTML = "";
+  if (!list.length) {
+    quizContainer.innerHTML = `<div class="empty">No questions match your current filters.</div>`;
+    renderJumpGrid([]);
+    return;
+  }
+  if (currentIdx >= list.length) currentIdx = 0;
+
+  if (viewMode === "single") {
+    const card = renderCard(list[currentIdx], currentIdx, list.length);
+    quizContainer.appendChild(card);
+    const nav = document.createElement("div");
+    nav.className = "nav-bar";
+    nav.innerHTML = `
+      <button id="prevBtn" ${currentIdx === 0 ? "disabled" : ""}>← Previous</button>
+      <button id="nextBtn" ${currentIdx >= list.length - 1 ? "disabled" : ""}>Next →</button>
+    `;
+    quizContainer.appendChild(nav);
+    document.getElementById("prevBtn").onclick = () => { if (currentIdx > 0) { currentIdx--; render(); } };
+    document.getElementById("nextBtn").onclick = () => { if (currentIdx < list.length - 1) { currentIdx++; render(); } };
+  } else {
+    list.forEach((q, i) => quizContainer.appendChild(renderCard(q, i, list.length)));
+  }
+
+  quizContainer.querySelectorAll(".opt-btn").forEach(btn => {
+    btn.onclick = () => {
+      const qid = btn.dataset.qid, key = btn.dataset.key;
+      state.answers[qid] = key;
+      saveState();
+      render();
+    };
+  });
+  quizContainer.querySelectorAll(".flag-btn").forEach(btn => {
+    btn.onclick = () => {
+      const qid = btn.dataset.flag;
+      state.flags[qid] = !state.flags[qid];
+      saveState();
+      render();
+    };
+  });
+
+  renderJumpGrid(list);
+}
+
+[topicFilter, statusFilter].forEach(el => el.onchange = () => { currentIdx = 0; render(); });
+searchInput.oninput = () => { currentIdx = 0; render(); };
+
+document.getElementById("singleViewBtn").onclick = () => {
+  viewMode = "single";
+  document.getElementById("singleViewBtn").classList.add("btn-active");
+  document.getElementById("scrollViewBtn").classList.remove("btn-active");
+  render();
+};
+document.getElementById("scrollViewBtn").onclick = () => {
+  viewMode = "scroll";
+  document.getElementById("scrollViewBtn").classList.add("btn-active");
+  document.getElementById("singleViewBtn").classList.remove("btn-active");
+  render();
+};
+document.getElementById("shuffleBtn").onclick = (e) => {
+  isShuffled = !isShuffled;
+  if (isShuffled) {
+    order = QUESTIONS.map((_, i) => i).sort(() => Math.random() - 0.5);
+    e.target.textContent = "Shuffle: On";
+    e.target.classList.add("btn-active");
+  } else {
+    order = QUESTIONS.map((_, i) => i);
+    e.target.textContent = "Shuffle: Off";
+    e.target.classList.remove("btn-active");
+  }
+  currentIdx = 0;
+  render();
+};
+document.getElementById("toggleGridBtn").onclick = () => jumpPanel.classList.toggle("hidden");
+document.getElementById("resetBtn").onclick = () => {
+  if (confirm("Reset all saved answers and bookmarks?")) {
+    state = { answers: {}, flags: {} };
+    saveState();
+    currentIdx = 0;
+    render();
+  }
+};
+
+document.addEventListener("keydown", e => {
+  if (viewMode !== "single" || document.activeElement === searchInput) return;
+  const list = getFiltered();
+  if (e.key === "ArrowRight" && currentIdx < list.length - 1) { currentIdx++; render(); }
+  if (e.key === "ArrowLeft" && currentIdx > 0) { currentIdx--; render(); }
+});
+
+buildTopics();
+render();
+</script>
+</body>
+</html>
